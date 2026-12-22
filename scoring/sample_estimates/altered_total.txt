@@ -1,0 +1,7 @@
+Hospital: Apollo Hospitals Chennai
+Bill No: BILL-214
+Date: 18/12/2026
+Treatment: heart surgery
+Consultation: ₹5,000
+Surgery: ₹40,000
+Total: ₹60,000
