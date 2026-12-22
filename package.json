@@ -1,0 +1,21 @@
+{
+  "name": "kamai-defy27",
+  "version": "1.0.0",
+  "description": "KAMAI \u2014 Verifiable income, instant micro-credit for India's gig workers. Built for Defy'27, VIT Chennai (DeFi track).",
+  "private": true,
+  "scripts": {
+    "compile": "node scripts/compile.js",
+    "test": "node scripts/compile.js && hardhat test --no-compile",
+    "deploy:local": "node scripts/compile.js && hardhat run scripts/deploy.js --network localhost --no-compile",
+    "node": "hardhat node",
+    "frontend": "python3 -m http.server 8080 --directory frontend"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.0",
+    "solc": "^0.8.24"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.0"
+  }
+}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAMAI — Verifiable income, instant micro-credit for India's gig workers</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">KAMAI <span>· Defy'27 · DeFi</span></div>
+  <nav>
+    <a href="#worker">Worker demo</a><a href="#lender">Lenders</a>
+    <a href="#how">How it works</a><a href="#why">Why blockchain?</a><a href="#business">Business</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Your earnings,<br>your credit.</h1>
+  <p>Gig workers in India earn ₹15,000–₹30,000 a month — but banks see no salary slip and no CIBIL score, so they pay <b>300%+ APR</b> to daily-loan apps. <b>KAMAI</b> turns a UPI statement into a verifiable on-chain income attestation and lends against <i>future earnings</i> — no collateral, no bank, no CIBIL.</p>
+  <div class="stats">
+    <div><b>7M+</b><span>India gig workers</span></div>
+    <div><b>300%+</b><span>APR on daily-loan apps</span></div>
+    <div><b>12–24%</b><span>KAMAI APR by income stability</span></div>
+    <div><b>0</b><span>Collateral required</span></div>
+  </div>
+  <p class="mode" id="modeLine">Demo mode — local simulation of the on-chain rules.</p>
+</section>
+
+<section id="worker" class="panel">
+  <h2>Worker demo — statement → ISS → loan</h2>
+  <p class="hint">Pick a worker. The same scoring formula runs here in JS and in <code>scoring/model.py</code> (verified against the Python output).</p>
+  <div id="personaRow" class="chips"></div>
+
+  <div class="grid2">
+    <div>
+      <div class="iss-box">
+        <div class="iss-label">Income Stability Score</div>
+        <div class="iss-value" id="issValue">—</div>
+        <div class="iss-tier" id="issTier">—</div>
+        <div class="bar"><div id="issBar"></div></div>
+      </div>
+      <dl class="facts">
+        <dt>Avg monthly income</dt><dd id="fIncome">—</dd>
+        <dt>Months of history</dt><dd id="fMonths">—</dd>
+        <dt>Monthly income swing (CV)</dt><dd id="fCv">—</dd>
+        <dt>Max loan (guardrailed)</dt><dd id="fCap">—</dd>
+        <dt>APR</dt><dd id="fApr">—</dd>
+      </dl>
+      <div class="chart" id="monthlyChart"></div>
+    </div>
+    <div>
+      <label>Loan amount (₹) <span id="loanOut"></span></label>
+      <input type="range" id="loanSlider" min="1000" max="50000" step="500" value="15000">
+      <label>Term (months) <span id="termOut"></span></label>
+      <input type="range" id="termSlider" min="1" max="12" step="1" value="3">
+      <div class="calc" id="calcOut"></div>
+      <button id="applyBtn">Simulate borrow on-chain</button>
+      <p class="tx" id="txOut" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="lender" class="panel">
+  <h2>Lenders &amp; the pool</h2>
+  <p>Lenders deposit INR stablecoin (INRt, standing in for a BharatLiquid INR token) into <code>KamaiLendingPool</code> and earn interest from tiered loans. Borrowers can only draw what their attestation and the pool's liquidity allow — escrowed earnings are never withdrawable.</p>
+  <div class="grid3">
+    <div class="card"><h3>ISS 700+</h3><p>2.0× income</p><b>12% APR</b><span>Stable, multi-source income</span></div>
+    <div class="card"><h3>ISS 500–699</h3><p>1.5× income</p><b>18% APR</b><span>Good cadence, some volatility</span></div>
+    <div class="card"><h3>ISS 400–499</h3><p>1.0× income</p><b>24% APR</b><span>Thin history — starter loans</span></div>
+  </div>
+  <label>Pool size (₹)</label>
+  <input type="range" id="poolSlider" min="100000" max="2000000" step="50000" value="1000000">
+  <label>Utilisation <span id="utilOut"></span></label>
+  <input type="range" id="utilSlider" min="0" max="100" step="1" value="55">
+  <div class="calc" id="poolOut"></div>
+</section>
+
+<section id="how" class="panel">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>Upload a statement.</b> The worker uploads a UPI / bank statement CSV. Only its hash goes on-chain.</li>
+    <li><b>Get scored.</b> The Adaption-trained model (local fallback in <code>scoring/model.py</code>) computes the Income Stability Score.</li>
+    <li><b>Attestation.</b> The oracle records income + ISS on-chain for 90 days — portable, tamper-evident, revocable by the worker.</li>
+    <li><b>Borrow &amp; auto-repay.</b> The worker borrows against the attestation. Delivery platforms escrow the next payout, which auto-settles the loan. No collateral, ever.</li>
+  </ol>
+  <div class="voice">
+    <h3>Voice-first onboarding (ElevenLabs)</h3>
+    <p>Many riders are low-literacy. The onboarding script is read aloud in English, Hindi or Tamil — here via the browser's speech API; production uses ElevenLabs.</p>
+    <button data-lang="en-US">▶ English</button>
+    <button data-lang="hi-IN">▶ हिंदी</button>
+    <button data-lang="ta-IN">▶ தமிழ்</button>
+  </div>
+</section>
+
+<section id="why" class="panel">
+  <h2>Why blockchain? What breaks without it?</h2>
+  <table>
+    <tr><th>On-chain</th><th>What breaks without it</th></tr>
+    <tr><td>Income attestations (hash + ISS + expiry)</td><td>Every lender must re-trust the platform's database; a worker's proof dies when they switch platforms.</td></tr>
+    <tr><td>Lending pool &amp; loan lifecycle</td><td>Loans live in one company's ledger — the platform can freeze, inflate or rewrite balances.</td></tr>
+    <tr><td>Escrowed-earnings repayment</td><td>Repayment depends on the platform remembering to deduct; workers are chased manually and default unfairly.</td></tr>
+    <tr><td>Portable, worker-owned credit history</td><td>Credit history is trapped in CIBIL / one app; a new worker starts from zero everywhere.</td></tr>
+  </table>
+  <p>Raw statements never go on-chain — only cryptographic hashes. Privacy stays off-chain; trust becomes verifiable.</p>
+</section>
+
+<section id="business" class="panel">
+  <h2>Who pays? How does it make money?</h2>
+  <ul>
+    <li><b>Workers</b> — interest at 12–24% APR (vs 300%+ today). The product.</li>
+    <li><b>Lenders</b> — yield on INR stablecoin deposits, risk-tiered by attested ISS.</li>
+    <li><b>Platforms (Swiggy/Zomato-like)</b> — 0.5% SaaS fee for the escrow + credit API; they get lower attrition and a repayment channel.</li>
+    <li><b>Aggregators &amp; NBFC partners</b> — wholesale access to underwritten gig-worker credit, priced by on-chain ISS data.</li>
+  </ul>
+  <p class="hint">Track: <b>DeFi</b> (BharatLiquid). Bounties: <b>Adaption</b> (ISS model) · <b>ElevenLabs</b> (voice onboarding) · Crouton Digital (infra credits). Unity bounty: not targeted — KAMAI is a finance product, not a game.</p>
+</section>
+
+<footer>
+  <p><b>KAMAI</b> · Defy'27, VIT Chennai · Contracts: <code>contracts/KamaiLendingPool.sol</code>, <code>contracts/IncomeAttestation.sol</code> · Scoring: <code>scoring/</code> · Run <code>npm test</code> and <code>python3 -m unittest discover -s scoring</code>.</p>
+  <p id="contractLine">No contract addresses configured — see <code>frontend/config.js</code>.</p>
+</footer>
+
+<script src="config.js"></script>
+<script src="personas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
