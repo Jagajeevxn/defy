@@ -1,0 +1,7 @@
+Hospital: Apollo Hospitals Chennai
+Bill No: BILL-330
+Date: 19/12/2026
+Consultation: ₹5,000
+Surgery: ₹40,000
+Total: ₹45,000
+Cash only. Please pay outside the hospital.

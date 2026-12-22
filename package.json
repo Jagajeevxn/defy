@@ -1,21 +1,29 @@
 {
-  "name": "kamai-defy27",
+  "name": "trusttrail-defy27",
   "version": "1.0.0",
-  "description": "KAMAI \u2014 Verifiable income, instant micro-credit for India's gig workers. Built for Defy'27, VIT Chennai (DeFi track).",
+  "description": "TrustTrail — a shared verification and tracking layer for emergency fundraisers. Built for Defy'27, VIT Chennai (Public Goods track).",
   "private": true,
+  "type": "commonjs",
   "scripts": {
     "compile": "node scripts/compile.js",
     "test": "node scripts/compile.js && hardhat test --no-compile",
     "deploy:local": "node scripts/compile.js && hardhat run scripts/deploy.js --network localhost --no-compile",
     "node": "hardhat node",
-    "frontend": "python3 -m http.server 8080 --directory frontend"
+    "api": "node server/index.js",
+    "api:test": "node --test server/test/api.test.js",
+    "dev": "vite --host 0.0.0.0 --port 8080",
+    "build": "vite build"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@vitejs/plugin-react": "^4.7.0",
     "hardhat": "^2.22.0",
-    "solc": "^0.8.24"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "solc": "0.8.24",
+    "vite": "^6.4.6"
   },
   "dependencies": {
-    "@openzeppelin/contracts": "^5.0.0"
+    "@openzeppelin/contracts": "5.0.2"
   }
 }

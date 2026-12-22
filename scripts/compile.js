@@ -13,7 +13,6 @@ function findFile(sourceName) {
   if (sourceName.startsWith("@openzeppelin/")) {
     return path.join(root, "node_modules", sourceName);
   }
-  // Relative imports inside contracts/ and bare names handled by caller.
   const candidates = [
     path.join(root, sourceName),
     path.join(root, "contracts", path.basename(sourceName)),
@@ -32,6 +31,7 @@ const input = {
   sources: Object.fromEntries(Object.entries(sources).map(([k, v]) => [k, { content: v }])),
   settings: {
     optimizer: { enabled: true, runs: 200 },
+    viaIR: true,
     outputSelection: { "*": { "*": ["abi", "evm.bytecode", "evm.deployedBytecode"] } },
   },
 };

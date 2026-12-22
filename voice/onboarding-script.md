@@ -1,42 +1,26 @@
-# KAMAI voice-first onboarding
+# TrustTrail voice-first consent (ElevenLabs)
 
-Many gig riders have low literacy and onboard better by phone than by form.
-The frontend reads these scripts with the browser speech API (no key needed);
-production uses ElevenLabs text-to-speech with the same texts.
+Families should hear what they are consenting to, in their own language,
+before any request is raised. The frontend speaks these scripts with the
+browser speech API (no key needed); production uses ElevenLabs.
 
 ## English (en-US)
-> Welcome to Kamai. Upload your UPI statement. We will score your income
-> stability and show you loans at twelve to twenty four percent interest.
-> No documents. No collateral. Your credit history stays yours.
->
-> Tap borrow, and your next payout will repay the loan automatically.
-> Your statement never leaves your phone — only a fingerprint of it goes
-> on-chain, so you can prove it later and nobody can read it.
-
-## Hindi (hi-IN)
-> Kamai mein swagat hai. Apna UPI statement upload karein. Hum aapki aay ki
-> sthirta ka score banayenge aur baarah se chaubis pratishat byaj par loan
-> dikhayenge. Koi kagaz nahi. Koi guarantor nahi.
->
-> Loan lete hi, aapka agla payment khud loan chuka dega. Aapka statement
-> aapke phone se bahar nahi jayega — sirf uska angutha-nishan blockchain
-> par jayega.
+> Your hospital will sign to confirm this case. We will only show a
+> fingerprint of the bill — never your medical records. If money is left
+> over, it will follow the rule shown before anyone donates. You can
+> cancel the request at any time before it is funded.
 
 ## Tamil (ta-IN)
-> Kamai-il valkaten. Unnum UPI statement-ay upload pannunga. Unnum veettum
-> sthirathai maarku seiya vendum. Yezhu solli — pazham kaanatthai
-> vaangavum vendaam, aanaikalum vendaam. Unnum credit veetradam
-> unnumaithan.
+> Unnum asupathri indha vizhavai urutchae seyyum. Unnum medical records
+> on-chain eduthukkuvendam. Muthalaiyum meedhu, kashu surplus vilaiyin
+> mukkiyam vazhi seyyum. Nee isaiyile, kadan vilangalamaiyo, endru
+> neenga poru.
 
-## ElevenLabs production integration
-1. Create an account and a voice (one per language) in ElevenLabs.
-2. `ELEVENLABS_API_KEY` in `.env` (see `.env.example`).
-3. Call `POST https://api.elevenlabs.io/v1/text-to-speech/{voice_id}` with
-   the text above, `Accept: audio/mpeg`, and cache the returned MP3 per
-   language — onboarding audio is static, so it is generated once at build
-   time, not per user.
-4. The frontend's voice buttons already fall back to `speechSynthesis`
-   when no cached audio is present.
-
-This targets the ElevenLabs prize: "Best project built with ElevenLabs"
-(3 months of Scale per member). The hackathon demo works with zero keys.
+## Production notes
+1. Create one ElevenLabs voice per language; `ELEVENLABS_API_KEY` in `.env`.
+2. Generate the MP3s once at build time (the texts are static) and cache
+   them; the frontend falls back to `speechSynthesis` when no audio is
+   present. The hackathon demo works with zero keys.
+3. Voice is optional per the brief — the consent flow must also work as
+   text for users without phones or low connectivity (NGO volunteers
+   help them).

@@ -1,41 +1,48 @@
-# KAMAI — pitch (one page)
+# TrustTrail — pitch (one page)
 
 ## The problem
-India has 7M+ gig workers (delivery riders, freelancers, quick-commerce
-pickers). They earn ₹15,000–₹30,000/month, but they have no salary slip
-and no CIBIL score. Banks won't lend; the apps that will charge **300%+
-APR** on daily-loan products. A rider's income history is also trapped:
-switch platforms and their credit record starts from zero.
+Families raising money for medical emergencies, accidents and disasters
+post on crowdfunding sites or share UPI codes on WhatsApp, with hospital
+papers as proof. Donors cannot independently verify the papers, know
+whether the same bill is being collected elsewhere, or see how the money
+was used. Checks stay inside individual platforms — trust does not travel,
+and genuine families can lose support to doubt.
 
 ## The solution
-**KAMAI turns a UPI statement into verifiable on-chain credit.**
+**TrustTrail is a shared proof layer for emergency fundraising.**
+1. A family raises a request with consent.
+2. The hospital or a verified NGO confirms the case and estimate with a digital signature.
+3. A keyed bill fingerprint blocks a second claim on the same bill across platforms.
+4. Donors pay by UPI through a regulated payment partner, preferably straight to the hospital.
+5. Each payment and hospital receipt is recorded as proof.
+6. Donors see a timeline: verified → funded → paid → used → closed.
 
-1. Worker uploads a statement CSV → AI scores income stability (ISS).
-2. An oracle attests income + ISS on-chain (only the statement's hash is stored).
-3. Worker borrows up to 1–2× monthly income at 12–24% APR — no collateral.
-4. Delivery platforms escrow the next payout; the loan auto-settles.
+Any fundraising site can embed a "TrustTrail verified" badge linked to
+the on-chain record. Surplus follows a rule shown before donating.
 
 ## Why blockchain
-Without a chain, every lender must trust one company's database, escrow
-depends on the platform remembering to deduct, and credit history is
-trapped per-platform. On-chain, attestations are portable and tamper-evident,
-the pool's accounting is public, and escrowed earnings are provably earmarked.
+On-chain: verifier identities, signed confirmations, bill fingerprints,
+payment/receipt proofs, campaign status, revocations. The contract
+enforces stage order and blocks duplicate claims. Without it, one company
+controls the shared registry and could change history.
 
-## Track & sponsors
-**DeFi** (BharatLiquid) — INR-stablecoin lending pool, tiered by income risk.
-**Adaption** — the ISS model is trained on Adaption (local fallback included).
-**ElevenLabs** — voice-first onboarding in English / Hindi / Tamil.
-**Crouton Digital** — infra credits for hosting the scoring API.
+## Track & bounties
+**Public Goods** — open infrastructure for identity, accountability and
+access. **Adaption** — model that reads hospital estimates and flags
+mismatched or altered fields (synthetic data only, human decides).
+**ElevenLabs** — optional Tamil voice updates and consent explanation.
+**Unity** — skipped; KAMAI-style games do not fit a trust product.
 
 ## Business
-Workers pay interest (12–24%, vs 300%+ today). Lenders earn yield. Platforms
-pay 0.5% SaaS for the escrow + credit API. NBFCs/aggregators buy wholesale
-access to underwritten gig-worker credit. A worker who repays builds a
-portable on-chain credit history — the moat.
+Free for families. Platforms pay a small fee per verification; CSR teams
+and insurers pay for audit reports. Grants support the start. Begin with
+medical cases at a few hospitals, then disaster relief.
 
 ## What we built for Defy'27
-- `KamaiLendingPool.sol` — deposits, ISS-tiered borrowing, interest-first
-  repayment, escrowed-earnings settlement. **9 passing tests.**
-- `IncomeAttestation.sol` — oracle attestations with expiry and revocation.
-- `scoring/` — dependency-free ISS model + Adaption client + 3 personas.
-- `frontend/` — interactive demo with live scoring and voice onboarding.
+- `TrustTrailRegistry.sol` — verifier registry, campaign state machine,
+  duplicate-bill blocking, revocation. **8 passing tests.**
+- `server/` — partner API (duplicate check, badge, simulated UPI).
+  **6 passing tests.**
+- `scoring/` — estimate-check model + synthetic Adaption dataset.
+  **5 passing tests.**
+- `frontend/` — React demo: raise, verify, donate, track, duplicate demo.

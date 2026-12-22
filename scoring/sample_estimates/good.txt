@@ -1,0 +1,8 @@
+Hospital: Apollo Hospitals Chennai
+Bill No: BILL-100
+Date: 15/12/2026
+Treatment: appendicitis
+Consultation: ₹5,000
+Surgery: ₹40,000
+Medicines: ₹10,000
+Total: ₹55,000

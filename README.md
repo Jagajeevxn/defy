@@ -1,106 +1,95 @@
-# KAMAI — Your earnings, your credit.
+# TrustTrail — Prove it. Track it. Trust it.
 
-**Defy'27 · VIT Chennai · DeFi track** (BharatLiquid)
+**Defy'27 · VIT Chennai · Public Goods track**
 
-> India's gig workers earn ₹15,000–₹30,000 a month — but banks see no salary
-> slip and no CIBIL score, so they borrow at **300%+ APR** from daily-loan
-> apps. KAMAI turns a UPI statement into a verifiable on-chain income
-> attestation and lends against *future earnings*: no collateral, no bank,
-> no CIBIL.
+> Families raising money for medical emergencies post on crowdfunding
+> sites or share UPI codes on WhatsApp — and donors cannot verify the
+> papers, spot the same bill being collected twice, or see how the money
+> was used. TrustTrail is the shared proof layer: a hospital signs the
+> case, a keyed bill fingerprint blocks duplicates across platforms, and
+> every donation, payment and receipt lands on a donor-visible timeline.
 
-![status](https://img.shields.io/badge/contracts-9%2F9%20tests%20passing-brightgreen) ![scoring](https://img.shields.io/badge/scoring-5%2F5%20tests%20passing-brightgreen)
+![contracts](https://img.shields.io/badge/contracts-8%2F8%20tests%20passing-brightgreen) ![api](https://img.shields.io/badge/partner%20API-6%2F6%20tests%20passing-brightgreen) ![scoring](https://img.shields.io/badge/estimate%20check-5%2F5%20tests%20passing-brightgreen)
 
 ## What it is
 
-1. **Worker uploads a statement** (UPI / bank CSV). Only its `keccak256`
-   hash goes on-chain — raw data never leaves the device.
-2. **AI scores income stability** — an Income Stability Score (ISS, 0–1000)
-   from cadence, monthly volatility, recency and source diversity.
-   Production model trained on **Adaption**; a transparent local fallback
-   ships in `scoring/model.py`.
-3. **Oracle attests on-chain** — income + ISS, valid 90 days, revocable by
-   the worker (`IncomeAttestation.sol`).
-4. **Borrow collateral-free** — up to 1–2× monthly income at 12–24% APR
-   from an INR-stablecoin pool (`KamaiLendingPool.sol`).
-5. **Auto-repay** — delivery platforms escrow the next payout; the pool
-   settles the loan itself. No chasing, no collateral.
+1. **Family raises a request with consent.** Only a hash of the consent record goes on-chain.
+2. **Hospital / verified NGO signs** confirmation of the case and estimate (role-based signatures).
+3. **Duplicate check.** A keyed fingerprint of (hospital ID, bill number, amount) blocks a second claim on the same bill among participants.
+4. **Donors pay by UPI** through a regulated payment partner (simulated in the demo), preferably straight to the hospital.
+5. **Proof is recorded.** Each payment and hospital receipt is anchored on-chain.
+6. **Donor timeline:** verified → funded → paid → used → closed. Surplus follows a rule shown before donating.
+
+Any fundraising site can embed a **"TrustTrail verified"** badge linked
+to the on-chain record. Money moves in rupees; the chain holds proof.
 
 ## Quickstart
 
 ```bash
 npm install
 
-# Contracts (compiles with the solc npm package, so no solc binary download needed)
-npm test                              # 9 passing
+# Contracts (compiles with the solc npm package — no solc binary download)
+npm test                              # 8 passing
 
-# Scoring (pure Python stdlib — no install)
+# Partner API (dependency-free Node)
+npm run api:test                      # 6 passing
+npm run api                           # http://localhost:3001
+
+# Estimate-check model (pure Python stdlib)
 python3 -m unittest discover -s scoring   # 5 passing
-python3 scoring/demo.py
+python3 scoring/generate_dataset.py 200  # synthetic Adaption training data
 
-# Frontend demo
-npm run frontend                     # http://localhost:8080
+# Frontend (React + Vite)
+npm run dev                           # http://localhost:8080
+npm run build                         # production build
 
-# Local chain + seeded demo deployment (terminal 2)
-npx hardhat node
-npm run deploy:local
+# Local chain + seeded demo deployment
+npx hardhat node                      # terminal 1
+npm run deploy:local                  # terminal 2
 ```
-
-> `npm test` compiles via `scripts/compile.js` (solc-js) because
-> `binaries.soliditylang.org` is unreachable from some sandboxes. On a
-> normal machine `npx hardhat compile` works identically.
 
 ## Architecture
 
 | Piece | Path | Role |
 |---|---|---|
-| Lending pool | `contracts/KamaiLendingPool.sol` | Deposits, ISS-tiered borrowing, interest-first repayment, escrowed-earnings settlement, liquidity guards |
-| Attestations | `contracts/IncomeAttestation.sol` | Oracle-only attestations (income, ISS, proof hash, expiry), worker revocation |
-| Demo token | `contracts/MockINRToken.sol` | INR stablecoin stand-in (`INRt`) for local/Sepolia demos |
-| Scoring | `scoring/model.py` | Dependency-free ISS model + tiering (mirrors the contract) |
-| Adaption | `scoring/adaption_client.py` | Adaption inference with local fallback |
-| Frontend | `frontend/` | Static demo: live scoring, loan & pool simulators, voice onboarding |
-| Voice | `voice/onboarding-script.md` | EN/HI/TA onboarding scripts (ElevenLabs-ready) |
+| Registry contract | `contracts/TrustTrailRegistry.sol` | Verifier registry, campaign state machine, duplicate-bill blocking, revocation |
+| Partner API | `server/` | Duplicate check, badge, simulated UPI, document check — what other platforms call |
+| Estimate check | `scoring/` | Document-check model + Adaption client + synthetic dataset generator |
+| Frontend | `frontend/` | React demo: campaigns, raise, verify, donate, track, duplicate demo |
+| Voice | `voice/onboarding-script.md` | EN/TA consent scripts (ElevenLabs-ready) |
 | Application | `APPLICATION.md` | Copy-paste answers for every Defy'27 form field + Round 1 |
-| Pitch / demo | `PITCH.md`, `DEMO_SCRIPT.md` | One-pager and 3-minute demo script |
+| Brief | `docs/problem-statement.pdf` | The Round 1 problem statement this implements |
 
-### ISS tiers (contract = model)
+### State machine (contract = API = frontend)
 
-| ISS | Max loan | APR |
-|---|---|---|
-| 700+ | 2.0× monthly income | 12% |
-| 500–699 | 1.5× | 18% |
-| 400–499 | 1.0× | 24% |
-| < 400 | — | no loan |
+```
+DRAFT → VERIFIED → LIVE → FUNDED → PAID → USED → CLOSED
+DRAFT / VERIFIED / LIVE → CANCELLED (releases the bill claim)
+```
 
-Guardrail: the oracle attests `loan_cap / multiple` as monthly income, so
-the contract cap equals the scoring service's min-month guardrail
-(`min(multiple × avg, 2.5 × worst month)`).
+### Fingerprints
+Production: HMAC-SHA256 keyed with a service-held secret
+(`server/fingerprint.js`, `TRUSTTRAIL_FINGERPRINT_KEY`) — a trusted
+component we are explicit about. The contract's
+`computeFingerprint()` gives the same deterministic value for demos and
+tests, so the duplicate check is verifiable without trusting the service.
 
 ## Sponsor fit
 
-- **BharatLiquid (DeFi)** — INR-stablecoin lending pool; risk-priced by ISS instead of collateral.
-- **Adaption** — ISS model training (sign up via the Defy'27 referral link for 1,250 free credits; `ADAPTION_API_KEY` + `ADAPTION_MODEL_ID` in `.env`).
-- **ElevenLabs** — voice-first onboarding in English/Hindi/Tamil (`voice/`); frontend uses the browser speech API until keys are added.
-- **Crouton Digital** — infra credits for the scoring API.
-- **Unity** — not targeted; KAMAI is a finance product, not a game.
+- **Public Goods** — open infrastructure for identity, accountability and access.
+- **Adaption** — estimate-check model trained on synthetic data (`docs/ADAPTION_TRAINING.md`).
+- **ElevenLabs** — voice-first consent in English and Tamil (`voice/`).
+- **Unity** — not targeted; a trust product, not a game.
 
-## Roadmap (post-hackathon)
+## Safety & limits
 
-1. Sepolia deployment + real INR stablecoin integration (BharatLiquid).
-2. Adaption model trained on labelled repayment outcomes; oracle signs
-   Adaption predictions directly.
-3. Platform pilot: one delivery aggregator escrowing payouts.
-4. Lender risk dashboard (utilisation, delinquency by ISS tier).
-5. Extend to freelancers, farmers and micro-merchants.
-
-## Safety notes
-
-Demo code, not production finance. The pool has no liquidation engine,
-no oracle decentralisation and a mock token; a production version needs
-audits, a real stablecoin, KYC/AML, and RBI-compliant lending partners.
-No real money is handled by this repo.
+Demo code, not production finance or medical infrastructure. No real
+money or patient data is handled. Honest limits (see `APPLICATION.md` §D):
+a chain cannot prove a hospital is truthful — it shows who signed, so a
+bad verifier can be traced and revoked; the fingerprint key is held by
+the service; privacy must be reviewed against India's data protection
+law before real use.
 
 ## Team
 
-Defy'27, VIT Chennai — team details go in `APPLICATION.md` (fields 1, 6,
-12, 13) before submission.
+Defy'27, VIT Chennai — team details go in `APPLICATION.md` before submission.

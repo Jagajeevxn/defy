@@ -1,20 +1,18 @@
 # Defy'27 — Application answers (copy-paste ready)
 
-> ⚠️ **Read first — about the problem statement PDF.**
-> No PDF was attached to this conversation and the repo was empty, so the
-> solution built here uses an original problem statement chosen for the
-> **DeFi** track: *collateral-free, income-verified micro-credit for India's
-> gig workers* (see `PITCH.md`). The code, scoring model, frontend and all
-> answers below are complete and tested for that statement. **If your PDF
-> has a different problem statement, drop it in and this will be reworked
-> around it** — the structure (contracts + scoring + demo + answers) is
-> designed to pivot fast.
->
-> Fields marked `[FILL IN: …]` need your personal details — I have not
-> invented any names, phone numbers, GitHub handles, ages or experience.
-> Everything else is ready to paste.
+Project: **TrustTrail** · Track: **Public Goods** · Source: `docs/problem-statement.pdf`
+(Round 1 brief prepared for the team, 22 Dec 2026 — the Round 1 answers below
+follow that brief, and the build in this repo implements it.)
 
-**Chosen track: DeFi** · **Project: KAMAI — Your earnings, your credit.**
+> Fields marked `[FILL IN: …]` need your personal details — no names, phone
+> numbers, GitHub handles, ages or experience have been invented. Everything
+> else is ready to paste.
+>
+> ⚠️ From the brief: deadlines disagree across listings (14 Dec / 24 Dec /
+> 10 Jan). **Check Unstop today and plan to submit by 23 December.** Every
+> member must sign up for BharatLiquid and Adaption through the DeFy'27
+> links. Team size: 4–6 members. The final build must stay aligned with
+> this Round 1 idea and track.
 
 ---
 
@@ -27,34 +25,37 @@
 
 ### 2. Which track are you applying for? *
 ```
-DeFi
+Public Goods
 ```
 
 ### 3. What are you planning to build? Describe it in 2–3 lines. *
 ```
-KAMAI turns a gig worker's UPI/bank statement into a verifiable on-chain
-income attestation (an Income Stability Score), then lends against future
-earnings in an INR-stablecoin pool — no collateral, no CIBIL. Delivery
-platforms escrow the next payout and loans auto-repay, at 12–24% APR
-instead of the 300%+ daily-loan apps charge today.
+TrustTrail is a shared verification and tracking layer for emergency
+fundraisers. A hospital or verified NGO signs to confirm the case, a keyed
+bill fingerprint blocks the same bill being collected twice across
+platforms, and every UPI donation, hospital payment and receipt is
+recorded on a donor-visible timeline. Any crowdfunding site can embed a
+“TrustTrail verified” badge linked to the on-chain record.
 ```
 
 ### 4. Why does your idea need blockchain? What breaks without it? *
 ```
-Without a chain, every lender must trust one platform's database, credit
-history is trapped inside whichever app paid the worker, and escrowed
-repayment depends on the platform remembering to deduct it. On-chain,
-income attestations are portable and tamper-evident, the lending pool's
-accounting is public, and escrowed earnings are provably earmarked for
-loans. Raw statements stay off-chain — only their hash goes on-chain.
+On-chain: verifier identities, signed confirmations, a fingerprint of each
+bill, payment and receipt proofs, campaign status and revocations. The
+smart contract enforces the order of stages and blocks a second claim on
+the same bill among participants. Without it, one company would control
+the shared registry, could change history, and competing platforms would
+have to trust it — checks would stay inside individual platforms and trust
+would not travel.
 ```
 
 ### 5. Who would use or pay for this, and how could it make money? *
 ```
-Workers (7M+ gig workers in India) borrow at 12–24% APR instead of
-300%+ today. Lenders earn yield on INR-stablecoin deposits. Delivery
-platforms pay a 0.5% SaaS fee for the escrow + credit API, and NBFCs /
-aggregators buy wholesale access to underwritten gig-worker credit.
+Donors give with more confidence and genuine families become easier to
+trust; platforms share fraud checks. It is free for families. Platforms
+pay a small fee per verification; CSR teams and insurers can pay for
+audit reports. Grants support the start — beginning with medical cases at
+a few hospitals, then disaster relief.
 ```
 
 ### 6. GitHub Links *
@@ -65,23 +66,23 @@ aggregators buy wholesale access to underwritten gig-worker credit.
 
 ### 7. Your team's Web3 experience *
 > ⚠️ Write only what is true — judges discount inflated claims. Pick the
-> closest option and add one concrete fact (a deployed contract, a hackathon,
-> a course, or honest "none yet").
+> closest option and add one concrete fact (a deployed contract, a
+> hackathon, a course, or honest "none yet").
 
 **If the team is new to Web3:**
 ```
 New to Web3, but not to building: we have built full-stack apps in
-Python and JavaScript. For Defy'27 we learned Solidity and Hardhat
-hands-on and shipped a tested lending pool (9 passing tests) with an
-income-scoring service and a live demo. We are applying to DeFi to learn
-in public and take a real problem with us.
+JavaScript and Python. For Defy'27 we learned Solidity and Hardhat
+hands-on and shipped a tested registry contract (8 passing tests) with a
+partner API, document-check model and a live demo. We chose Public Goods
+to learn in public and take a real problem with us.
 ```
 
 **If the team has hands-on experience:**
 ```
-[FILL IN: e.g. "Two members have deployed Solidity contracts on Sepolia
-and built dApps with ethers.js; one has worked on DeFi lending / stablecoin
-tooling. This project extends that work to gig-worker credit."] 
+[FILL IN: e.g. "Two members have deployed Solidity contracts on testnets
+and built dApps with ethers.js; one has worked on attestation tooling.
+This project extends that work to emergency fundraising."] 
 ```
 
 ### 8. Can all members attend in person at VIT Chennai on both 9 and 10 Jan? *
@@ -120,55 +121,48 @@ marks this optional. Privacy policy: https://github.com/MLH/mlh-policies/blob/ma
 
 ---
 
-## B. Round 1 — the five questions judges ask
+## B. Round 1 — the five questions (from the brief)
 
 ### 1. What problem are you solving?
-Who: India's 7M+ gig workers — delivery riders, quick-commerce pickers,
-freelancers — earning ₹15,000–₹30,000 a month. How they cope today:
-daily-loan apps at 300%+ APR, payday-style lenders, or informal borrowing
-from supervisors and moneylenders. Why that falls short: their income is
-real and regular, but it exists only as UPI credits inside platforms and
-paper statements — no salary slip, no CIBIL score, no portable proof.
-Banks therefore see "no income", and workers pay loan-shark rates for
-money that should be cheap to lend against.
+Patients, accident victims and disaster-hit families need money quickly.
+Today they post on crowdfunding sites or share UPI codes on WhatsApp, with
+hospital papers as proof. Donors cannot independently verify the papers,
+know whether the same bill is being collected elsewhere, or see how the
+money was used. Platform checks help, but they stay within that platform.
 
 ### 2. What is your solution?
-KAMAI: (1) the worker uploads a UPI/bank statement; (2) an AI model
-(Adaption, with a transparent local fallback) computes an Income
-Stability Score (ISS, 0–1000) from cadence, monthly volatility, recency
-and source diversity; (3) an oracle attests income + ISS on-chain for 90
-days — only the statement's hash is stored; (4) the worker borrows
-1–2× monthly income at 12–24% APR from an INR-stablecoin pool with zero
-collateral; (5) delivery platforms escrow the next payout, which
-auto-settles the loan. Voice-first onboarding in English, Hindi and Tamil
-(ElevenLabs) keeps it usable for low-literacy riders.
+TrustTrail is a verification and tracking layer for emergency fundraisers.
+1. A family raises a request with consent.
+2. The hospital or a verified NGO confirms the case and estimate with a digital signature.
+3. The system checks whether that bill is already being funded on a connected platform.
+4. Donors pay by UPI through a regulated payment partner, preferably straight to the hospital.
+5. Each payment and each hospital receipt is recorded as proof.
+6. Donors see a timeline: verified, funded, paid, used, closed.
+
+Any fundraising site can show a "TrustTrail verified" badge that links to
+this record. Surplus money follows a rule shown before donating.
 
 ### 3. How does it fit your track?
-DeFi: lending, liquidity and new ways for value to move on-chain. KAMAI
-is a collateral-free micro-lending pool underwritten by income risk
-rather than collateral, denominated in an INR stablecoin — the exact
-primitives BharatLiquid (DeFi track sponsor) works on. The
-min-month loan-cap guardrail and ISS tiers are how DeFi risk pricing
-replaces a bank's credit file.
+It is open infrastructure for identity, accountability and access.
+Platforms, NGOs, hospitals and colleges can all build on the same
+verification record. (Public Goods only — a team picks one track.)
 
-### 4. How does Web3 contribute to it?
-What goes on-chain: income attestations (hash, income, ISS, expiry),
-the lending pool's deposits/loans/repayments, and escrowed-earnings
-settlements. What is lost without it: portability (a worker's proof dies
-with one platform), trustlessness (the pool's books live in one company's
-database), and provable escrow (repayment depends on the platform
-remembering to deduct). Raw statements never go on-chain, so privacy is
-preserved while trust becomes verifiable.
+### 4. How does Web3 contribute?
+On-chain: verifier identities, signed confirmations, a fingerprint of
+each bill, payment and receipt proofs, campaign status and revocations.
+A smart contract enforces the order of stages and blocks a second claim
+on the same bill among participants. Off-chain: names, medical records
+and documents.
+
+Without it, one company would control the shared registry, could change
+history, and competing platforms would have to trust it.
 
 ### 5. Business value and real-world impact
-Who pays or benefits: workers (12–24% APR vs 300%+ today), lenders (yield
-on INR stablecoins), platforms (0.5% SaaS for escrow + credit APIs), and
-NBFCs/aggregators (wholesale underwritten credit). Sustainability:
-interest margin funds the scoring service; platform fees fund growth;
-repayment via escrow keeps defaults structurally low. Impact: cheaper
-credit for 7M+ workers, a portable on-chain credit history that survives
-platform switches, and a template for income-based lending across
-freelancers, farmers and micro-merchants.
+Donors give with more confidence, genuine families become easier to trust,
+and platforms share fraud checks. It is free for families. Platforms pay
+a small fee per verification; CSR teams and insurers can pay for audit
+reports. Grants support the start. We begin with medical cases at a few
+hospitals, then add disaster relief.
 
 ---
 
@@ -176,15 +170,33 @@ freelancers, farmers and micro-merchants.
 
 | Criterion | Evidence in this repo |
 |---|---|
-| Innovation & originality | Income-based (not collateral-based) DeFi lending for gig workers; escrowed-earnings auto-repayment |
-| Technical complexity | Lending pool + attestation oracle + interest accrual + escrow settlement + AI scoring pipeline |
-| Feasibility | 9/9 contract tests and 5/5 scoring tests pass; demo runs with zero API keys; Sepolia-ready |
-| Real-world impact | 7M+ workers, 300%+ → 12–24% APR, portable credit history |
-| Scalability & sustainability | Platform SaaS + lender yield + NBFC wholesale; scoring API is stateless; pool is permissionless to deposit into |
+| Innovation | Cross-platform duplicate check + portable verification — more than a donation tracker |
+| Technical complexity | Attestations, contract state machine, keyed fingerprints, revocation, partner API, document checks |
+| Feasibility | No crypto handling; one hospital-to-donor flow in 24 hours; simulated payments |
+| Real-world impact | Faster trust in emergencies, less room for reuse of bills |
+| Scalability & sustainability | More verifiers and platforms add value; verification fees |
 
-## D. Before you submit — checklist
+## D. Honest limits (from the brief — judges will ask)
+- **If the hospital lies?** Blockchain cannot prove truth. It shows *who
+  signed*, so a bad verifier can be traced and revoked.
+- **Urgent cases?** Show "verification pending" clearly; aim for quick
+  hospital confirmation.
+- **Why would platforms join?** Shared fraud checks lower their risk —
+  this is the main assumption to test.
+- **Changed bill number?** Possibly. The hospital signature is the main safeguard.
+- **Privacy?** Consent first, no personal data on-chain. The fingerprint
+  key is held by the service — a trusted part we admit. Review against
+  India's data protection law before real use.
+- **Who can't use it?** People at unverified hospitals or without phones;
+  NGO volunteers can help them.
+- **Why not crypto donations?** Crypto is not legal tender and is taxed
+  heavily, and is not a permitted route for foreign contributions under
+  FCRA. Money moves in rupees; the chain holds proof.
+
+## E. Before you submit — checklist
 - [ ] Replace every `[FILL IN: …]` with real details (personal data only).
+- [ ] Check Unstop for the real deadline; submit by **23 December**.
+- [ ] Every member signed up for BharatLiquid and Adaption via the DeFy'27 links.
 - [ ] Confirm attendance is genuinely "Yes" for all members, 9–10 Jan, VIT Chennai.
 - [ ] Tick the MLH Code of Conduct agreement.
-- [ ] If your PDF problem statement differs from the DeFi gig-credit statement above, share the PDF first — rework before submitting.
 - [ ] Push the repo and paste your team GitHub profile links (comma-separated) in field 6.
